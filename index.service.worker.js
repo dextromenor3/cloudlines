@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1797826450|4869678';
+const CACHE_VERSION = '1797826682|4618352';
 /** @type {string} */
 const CACHE_PREFIX = 'Облачные линии-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
