@@ -1,94 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="theme-color" content="#0B1526">
 		<title>Облачные линии</title>
 		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #5cbfe8;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #fff; background: #0B1526; overflow: hidden; touch-action: none; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Arial, sans-serif; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+#status { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(120% 80% at 50% 38%, #1B3157 0%, #0F1D36 55%, #0B1526 100%); transition: opacity .6s ease; }
+#status.done { opacity: 0; pointer-events: none; }
+#routes { width: min(72vw, 340px); height: auto; overflow: visible; }
+#routes .r { fill: none; stroke: #fff; stroke-opacity: .22; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 8; }
+#routes .go { fill: none; stroke: #FFB627; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 60 400; animation: go 2.6s linear infinite; }
+#routes .c { fill: #fff; }
+#routes .h { fill: #FFB627; }
+#routes .w { fill: none; stroke: #FFB627; transform-origin: 170px 122px; animation: w 2.6s ease-out infinite; }
+@keyframes go { from { stroke-dashoffset: 460; } to { stroke-dashoffset: 0; } }
+@keyframes w { from { transform: scale(.6); stroke-opacity: .8; } to { transform: scale(2.6); stroke-opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #routes .go, #routes .w { animation: none; } }
+h1 { margin: 26px 0 6px; font-size: 30px; font-weight: 700; letter-spacing: -.4px; }
+#status-text { margin: 0; font-size: 15px; color: #9FB0CC; min-height: 20px; }
+#bar { margin-top: 26px; width: min(56vw, 240px); height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+#bar i { display: block; width: 3%; height: 100%; border-radius: 3px; background: #FFB627; transition: width .35s ease; }
+#status-notice { display: none; max-width: 420px; margin: 24px 24px 0; padding: 16px 18px; border-radius: 16px; background: rgba(217,72,59,.18); color: #FFD9D5; font-size: 14px; line-height: 1.4; text-align: center; }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -99,124 +36,60 @@ body {
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 	</head>
 	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
+		<canvas id="canvas"></canvas>
+		<noscript>Для игры нужен JavaScript.</noscript>
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
+			<svg id="routes" viewBox="0 0 340 190" aria-hidden="true">
+				<path class="r" d="M170 122 Q95 20 30 88"/><path class="r" d="M170 122 Q240 10 312 62"/><path class="r" d="M170 122 Q232 190 290 156"/>
+				<path class="go" d="M30 88 Q95 20 170 122"/><path class="go" style="animation-delay:-.9s" d="M170 122 Q240 10 312 62"/><path class="go" style="animation-delay:-1.7s" d="M170 122 Q232 190 290 156"/>
+				<circle class="w" cx="170" cy="122" r="12"/>
+				<circle class="c" cx="30" cy="88" r="5"/><circle class="c" cx="312" cy="62" r="5"/><circle class="c" cx="290" cy="156" r="5"/><circle class="h" cx="170" cy="122" r="9"/>
+			</svg>
+			<h1>Облачные линии</h1>
+			<p id="status-text">Загружаем карту мира</p>
+			<div id="bar"><i></i></div>
 			<div id="status-notice"></div>
 		</div>
-
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":21231060,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":27357180,"index.wasm":38034280},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
+	const box = document.getElementById('status');
+	const fill = document.querySelector('#bar i');
+	const text = document.getElementById('status-text');
+	const notice = document.getElementById('status-notice');
 
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+	function hide() {
+		box.classList.add('done');
+		setTimeout(() => box.remove(), 700);
 	}
 
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
+	function fail(err) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
+		text.textContent = 'Не получилось запустить игру';
+		document.getElementById('bar').style.display = 'none';
+		notice.textContent = (err && err.message) || (typeof err === 'string' ? err : 'Неизвестная ошибка');
+		notice.style.display = 'block';
 	}
 
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
 	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		fail('Браузер не поддерживает: ' + missing.join(', '));
+		return;
 	}
+	engine.startGame({
+		'onProgress': function (current, total) {
+			if (current > 0 && total > 0) {
+				fill.style.width = Math.max(3, Math.min(100, current / total * 100)) + '%';
+				if (current >= total) {
+					text.textContent = 'Готовим технику к выезду';
+				}
+			}
+		},
+	}).then(hide, fail);
 }());
 		</script>
 	</body>
